@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tenderlawn — AI for public tenders</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: quiet, editorial B2B software; calm confidence, no hype.
+   IDEA: a bid workspace — the page behaves like the product's own screens.
+   PICTURE: a tender inbox card with fit scores, then smaller product panels per section.
+   COLOUR and TYPE: warm paper #f6f4f1, ink #161514, grey second lines, one green for "done"; Newsreader + Inter.
+   LAYOUT: bar, nav, hero (copy | inbox), three ordered product rows, trust strip, closing CTA, footer. */
+:root{color-scheme:light dark;--bg:light-dark(#f6f4f1,#121110);--paper:light-dark(#fffefc,#1b1a18);--ink:light-dark(#161514,#f1eee9);--soft:light-dark(#8d8984,#8f8a84);--mute:light-dark(#55524e,#b4afa8);--line:light-dark(#e6e2dc,#2a2826);--chip:light-dark(#f0ede8,#24221f);--ok:light-dark(#1f7a4d,#5cc48f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:Newsreader,Georgia,serif;font-weight:400;letter-spacing:-.015em;text-wrap:balance;margin:0}
+h1 span,h2 span{color:var(--soft);display:block}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(5vw,20px)}
+.eyebrow{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:0 0 18px}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 20px;border-radius:99px;font-size:15px;font-weight:500;border:1px solid var(--line);background:var(--paper)}
+.btn.dark{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn:focus-visible,input:focus-visible,button:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:16px;box-shadow:0 1px 2px rgba(0,0,0,.04),0 12px 32px -16px rgba(0,0,0,.12)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.bar{background:#161514;color:#f1eee9;font-size:12px;letter-spacing:.06em;text-transform:uppercase;text-align:center;padding:8px 16px}
+.bar em{font-style:normal;color:#9a958f;margin-left:8px}
+nav{border-bottom:1px solid var(--line);background:var(--paper)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:64px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:9px;font-weight:600;font-size:19px;letter-spacing:-.02em}
+.links{display:flex;gap:28px;font-size:15px;color:var(--mute)}
+.links a:hover{color:var(--ink)}
+@media(max-width:760px){.links{display:none}}
+</style>
+<div class="bar">Coming 2027<em>Early access for SMEs in Germany</em></div>
+<nav>
+  <div class="wrap">
+    <a class="logo" href="#top" aria-label="Tenderlawn home">
+      <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="2" width="7" height="16" rx="1.5" fill="currentColor"/><rect x="11" y="2" width="7" height="7" rx="1.5" fill="currentColor"/><rect x="11" y="11" width="7" height="7" rx="3.5" fill="currentColor" opacity=".35"/></svg>tenderlawn</a>
+    <div class="links"><a href="#find">Find</a><a href="#fill">Fill</a><a href="#draft">Draft</a><a href="#trust">Security</a></div>
+    <a class="btn dark" href="#access">Join waitlist</a>
+  </div>
+</nav>
+
+<style>
+.hero{padding:clamp(48px,7vw,96px) 0 clamp(48px,6vw,80px)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(32px,5vw,72px);align-items:center}
+.hero h1{font-size:clamp(40px,5.4vw,60px);line-height:1.04}
+.hero p.lead{font-size:17px;color:var(--mute);max-width:30em;margin:22px 0 30px}
+.cta{display:flex;flex-wrap:wrap;gap:10px}
+.facts{display:flex;flex-wrap:wrap;gap:28px;margin-top:34px;font-size:12px;letter-spacing:.05em;text-transform:uppercase}
+.facts div{display:flex;flex-direction:column}.facts span{color:var(--soft)}
+.inbox{overflow:hidden}
+.ihead{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line);font-size:14px;font-weight:500}
+.ihead small{font-weight:400;color:var(--soft)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row b{display:block;font-weight:500;font-size:15px;line-height:1.35}
+.row i{font-style:normal;font-size:13px;color:var(--soft)}
+.fit{text-align:right;font-size:13px;color:var(--soft);white-space:nowrap}
+.fit strong{display:block;font-size:17px;font-weight:600;color:var(--ink)}
+.meter{width:72px;height:4px;border-radius:9px;background:var(--chip);margin-top:6px;overflow:hidden}
+.meter div{height:100%;background:var(--ink);border-radius:9px}
+.sample{font-size:12px;color:var(--soft);padding:10px 18px;background:var(--chip)}
+@media(max-width:880px){.hero .wrap{grid-template-columns:1fr}}
+</style>
+<section class="hero" id="top">
+  <div class="wrap">
+    <div>
+      <p class="eyebrow">AI copilot for public tenders</p>
+      <h1>Bid on public contracts.<span>Skip the paperwork.</span></h1>
+      <p class="lead">Tenderlawn finds tenders that fit your company, fills the Vergabeunterlagen and drafts a compliant first proposal — so small teams can bid like big ones.</p>
+      <div class="cta"><a class="btn dark" href="#access">Join the waitlist →</a><a class="btn" href="#find">How it works</a></div>
+      <div class="facts"><div>Made in Berlin<span>For the German market</span></div><div>GDPR by design<span>EU hosting</span></div></div>
+    </div>
+    <div class="card inbox" aria-label="Example tender inbox">
+      <div class="ihead">Today's matches <small>12 new · 3 portals</small></div>
+      <div id="rows"></div>
+      <div class="sample">Sample data for illustration</div>
+    </div>
+  </div>
+</section>
+
+<style>
+.feature{padding:clamp(56px,7vw,96px) 0;border-top:1px solid var(--line)}
+.feature .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,6vw,88px);align-items:center}
+.feature.flip .copy{order:2}
+.feature h2{font-size:clamp(32px,3.8vw,44px);line-height:1.08}
+.feature .sub{font-weight:500;margin:22px 0 8px}
+.feature .copy p:last-child{color:var(--mute);margin:0;max-width:32em}
+.panel{padding:18px}
+.ptitle{font-size:13px;color:var(--soft);margin:0 0 12px;display:flex;justify-content:space-between}
+.item{display:flex;align-items:center;gap:12px;padding:11px 12px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;font-size:14px}
+.item:last-child{margin-bottom:0}
+.item .tag{margin-left:auto;font-size:12px;color:var(--soft);white-space:nowrap}
+.dot{width:18px;height:18px;border-radius:50%;border:1.5px solid var(--line);flex:none;display:grid;place-items:center}
+.dot.ok{background:var(--ok);border-color:var(--ok)}
+.dot.ok::after{content:"";width:7px;height:4px;border:solid #fff;border-width:0 0 1.6px 1.6px;transform:rotate(-45deg) translate(1px,-1px)}
+.doc p{font-family:Newsreader,Georgia,serif;font-size:16px;line-height:1.6;margin:0 0 10px}
+.doc .hl{background:light-dark(#e9f4ee,#1d3328);border-radius:4px;padding:0 3px}
+.req{display:flex;justify-content:space-between;gap:12px;font-size:13px;color:var(--mute);border-top:1px solid var(--line);padding-top:12px;margin-top:6px}
+@media(max-width:880px){.feature .wrap{grid-template-columns:1fr}.feature.flip .copy{order:0}}
+</style>
+<section class="feature" id="find">
+  <div class="wrap">
+    <div class="copy">
+      <p class="eyebrow">01 · Find</p>
+      <h2>Find the tenders<span>worth your time.</span></h2>
+      <p class="sub">A daily shortlist instead of another portal search.</p>
+      <p>Tenderlawn scans federal, state and municipal portals, matches each notice to your company profile and flags eligibility criteria before you spend a minute on it.</p>
+    </div>
+    <div class="card panel">
+      <p class="ptitle">Eligibility check <span>Facility services, Lot 2</span></p>
+      <div class="item"><span class="dot ok"></span>Minimum annual revenue<span class="tag">Met</span></div>
+      <div class="item"><span class="dot ok"></span>Three comparable references<span class="tag">Met</span></div>
+      <div class="item"><span class="dot ok"></span>ISO 9001 certificate<span class="tag">Met</span></div>
+      <div class="item"><span class="dot"></span>Site visit by 14 Jan<span class="tag">Open</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="feature flip" id="fill">
+  <div class="wrap">
+    <div class="copy">
+      <p class="eyebrow">02 · Fill</p>
+      <h2>Every form,<span>filled and accounted for.</span></h2>
+      <p class="sub">From Vergabeunterlagen to a complete submission set.</p>
+      <p>Tenderlawn pulls every required form out of the tender package and pre-fills declarations, references and price sheets from your company data. You review; it keeps track of what's missing.</p>
+    </div>
+    <div class="card panel">
+      <p class="ptitle">Submission documents <span>5 of 6 ready</span></p>
+      <div class="item"><span class="dot ok"></span>Eigenerklärung zur Eignung<span class="tag">Form 124</span></div>
+      <div class="item"><span class="dot ok"></span>Reference overview<span class="tag">Lot 2</span></div>
+      <div class="item"><span class="dot ok"></span>Price sheet<span class="tag">Annex C</span></div>
+      <div class="item"><span class="dot ok"></span>Subcontractor declaration<span class="tag">Form 235</span></div>
+      <div class="item"><span class="dot ok"></span>Trade register extract<span class="tag">Upload</span></div>
+      <div class="item"><span class="dot"></span>Signed cover letter<span class="tag">Needs you</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="feature" id="draft">
+  <div class="wrap">
+    <div class="copy">
+      <p class="eyebrow">03 · Draft</p>
+      <h2>A first draft that<span>answers every criterion.</span></h2>
+      <p class="sub">Written against the scoring matrix, not a template.</p>
+      <p>Tenderlawn drafts your concept from your own past bids and references, maps every paragraph to an award criterion and runs a completeness check before you submit.</p>
+    </div>
+    <div class="card panel doc">
+      <p class="ptitle">Operations concept <span>Section 2.1</span></p>
+      <p>Our team has maintained public buildings across Berlin since 2014. For this contract we propose a <span class="hl">dedicated site lead with a 2-hour response time</span>, backed by a digital maintenance log the client can view at any time.</p>
+      <div class="req"><span>Covers criterion B.3 — response times</span><span style="color:var(--ok)">Matched</span></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.trust{padding:clamp(56px,7vw,88px) 0;border-top:1px solid var(--line)}
+.trust .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:40px;align-items:center}
+.trust h2{font-size:clamp(30px,3.4vw,40px);line-height:1.1}
+.badges{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.badge{padding:20px;text-align:center}
+.badge b{display:block;font-family:Newsreader,Georgia,serif;font-weight:500;font-size:22px}
+.badge span{font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--soft)}
+@media(max-width:880px){.trust .wrap{grid-template-columns:1fr}}
+@media(max-width:480px){.badges{grid-template-columns:1fr}}
+</style>
+<section class="trust" id="trust">
+  <div class="wrap">
+    <div>
+      <p class="eyebrow">Security</p>
+      <h2>Your bids stay yours.<span>Built for EU rules from day one.</span></h2>
+    </div>
+    <div class="badges">
+      <div class="card badge"><b>GDPR</b><span>By design</span></div>
+      <div class="card badge"><b>EU</b><span>Hosted in Frankfurt</span></div>
+      <div class="card badge"><b>Private</b><span>No training on your data</span></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.close{background:#161514;color:#f1eee9;padding:clamp(56px,8vw,104px) 0}
+.close .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:end}
+.close h2{font-size:clamp(34px,4.4vw,52px);line-height:1.05}
+.close h2 span{color:#8f8a84}
+.close p{color:#b4afa8;margin:0 0 22px;max-width:28em}
+form{display:flex;flex-wrap:wrap;gap:10px}
+input{flex:1 1 220px;min-height:46px;font:inherit;font-size:16px;padding:0 18px;border-radius:99px;border:1px solid #3a3734;background:#1f1d1b;color:#f1eee9}
+input::placeholder{color:#8f8a84}
+button{min-height:46px;padding:0 22px;border-radius:99px;border:0;font:inherit;font-weight:500;background:#f6f4f1;color:#161514;cursor:pointer}
+button:focus-visible,input:focus-visible{outline-color:#f6f4f1}
+#msg{flex-basis:100%;min-height:1.4em;margin:2px 0 0 4px;font-size:14px;color:#b4afa8}
+@media(max-width:880px){.close .wrap{grid-template-columns:1fr}}
+</style>
+<section class="close" id="access">
+  <div class="wrap">
+    <h2>Win the contracts<span>you're built for.</span></h2>
+    <div>
+      <p>We're onboarding a small group of companies that bid on public contracts in Germany. Leave your work email and we'll reach out.</p>
+      <form id="f" novalidate>
+        <input id="email" type="email" placeholder="Work email" aria-label="Work email" autocomplete="email">
+        <button type="submit">Join waitlist</button>
+        <p id="msg" role="status"></p>
+      </form>
+    </div>
+  </div>
+</section>
+
+<style>
+footer{background:var(--paper);border-top:1px solid var(--line);padding:36px 0;font-size:14px;color:var(--mute)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:16px 40px;justify-content:space-between;align-items:center}
+footer nav{all:unset;display:flex;gap:24px;flex-wrap:wrap}
+footer small{font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--soft)}
+</style>
+<footer>
+  <div class="wrap">
+    <a class="logo" href="#top">tenderlawn</a>
+    <nav><a href="#find">Find</a><a href="#fill">Fill</a><a href="#draft">Draft</a><a href="#trust">Security</a><span>hello@tenderlawn.de</span></nav>
+    <small>© 2026 Tenderlawn · Berlin</small>
+  </div>
+</footer>
+
+<script>
+{
+  const data=[
+    ['Building cleaning for district offices, Lot 2','Bezirksamt · Berlin',92],
+    ['IT support for municipal schools','Stadt Potsdam',84],
+    ['Facility management, university campus','Land Brandenburg',71],
+    ['Winter road maintenance 2027–2029','Stadt Leipzig',58]
+  ];
+  const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  document.getElementById('rows').innerHTML=data.map(([t,o,s])=>
+    `<div class="row"><div><b>${esc(t)}</b><i>${esc(o)}</i></div><div class="fit"><strong>${s}%</strong>fit<div class="meter"><div style="width:${s}%"></div></div></div></div>`).join('');
+  const f=document.getElementById('f'),e=document.getElementById('email'),m=document.getElementById('msg');
+  f.addEventListener('submit',ev=>{
+    ev.preventDefault();
+    const v=e.value.trim();
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)){m.textContent='Please enter a valid work email.';return}
+    m.textContent='Thanks — we\'ll be in touch when early access opens.';e.value='';
+  });
+}
+</script>
+</body>
+</html>
